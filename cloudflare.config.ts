@@ -14,5 +14,13 @@ export default defineConfig({
       // MY_BUCKET: bindings.r2(),
       // MY_VAR: bindings.text('my-variable'),
     },
+    observability: {
+      enabled: true,
+      headSamplingRate: 1,
+      traces: {
+        enabled: true,
+        headSamplingRate: 1,
+      },
+    },
   },
 });
