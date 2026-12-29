@@ -8,12 +8,15 @@ import singleResponse from "./fixtures/currently-reading-single.txt?raw";
 const widgetEndpoint =
   "https://www.goodreads.com/review/custom_widget/:widget.goodreads-readme-action";
 const accountId = "827394615";
+const failingAccountId = "827394616";
 
 describe("Goodreads shelf endpoint", () => {
   it("returns parsed books and uses the shelf query defaults", async () => {
     let requestedUrl: URL | undefined;
+    let requestCount = 0;
     network.use(
       http.get(widgetEndpoint, ({ request }) => {
+        requestCount += 1;
         requestedUrl = new URL(request.url);
         return HttpResponse.text(singleResponse);
       }),
@@ -22,6 +25,7 @@ describe("Goodreads shelf endpoint", () => {
     const response = await app.request(`/goodreads/currently-reading/${accountId}`);
 
     expect(response.status).toBe(200);
+    expect(response.headers.get("Cache-Control")).toBe("public, max-age=300");
     expect(await response.json()).toEqual([
       {
         cover:
@@ -41,6 +45,15 @@ describe("Goodreads shelf endpoint", () => {
     expect(requestedUrl?.searchParams.get("sort")).toBe("date_added");
     expect(requestedUrl?.searchParams.get("num_books")).toBe("5");
     expect(requestedUrl?.searchParams.get("widget_id")).toMatch(/^\d+$/);
+
+    const equivalentResponse = await app.request(
+      `/goodreads/currently-reading/${accountId}?limit=05&sort=date_added`,
+    );
+    expect(equivalentResponse.status).toBe(200);
+    expect(requestCount).toBe(1);
+
+    await app.request(`/goodreads/currently-reading/${accountId}?limit=6`);
+    expect(requestCount).toBe(2);
   });
 
   it("returns an empty array for an empty shelf", async () => {
@@ -57,7 +70,7 @@ describe("Goodreads shelf endpoint", () => {
       http.get(widgetEndpoint, () => new HttpResponse("Upstream failure", { status: 502 })),
     );
 
-    const response = await app.request(`/goodreads/currently-reading/${accountId}`);
+    const response = await app.request(`/goodreads/currently-reading/${failingAccountId}`);
 
     expect(response.status).toBe(503);
     expect(response.headers.get("Retry-After")).toBe("300");

@@ -2,7 +2,7 @@ import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
 import shelves from "./goodreads";
 
-const app = new Hono();
+const app = new Hono<{ Bindings: Env }>();
 
 app.get("/", (c) => {
   return c.text("Hello Hono!");
