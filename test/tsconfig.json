@@ -1,0 +1,15 @@
+{
+	"extends": "../tsconfig.json",
+	"compilerOptions": {
+		"moduleResolution": "bundler",
+		"types": [
+      "@types/node",
+			"@cloudflare/vitest-plugin/types", // provides `cloudflare:test` and `cloudflare:workers` types
+      "vite/client",
+		],
+	},
+	"include": [
+		"./**/*.ts",
+		"../src/worker-configuration.d.ts", // output of `wrangler types`
+	],
+}

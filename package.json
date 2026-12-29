@@ -1,0 +1,57 @@
+{
+  "name": "goodreads-api",
+  "type": "module",
+  "scripts": {
+    "dev": "cf dev",
+    "build": "cf build",
+    "deploy": "cf deploy",
+    "typecheck": "cf workers types && tsc",
+    "lint": "oxlint",
+    "fmt": "oxfmt",
+    "fmt:check": "oxfmt --check",
+    "test": "vitest run",
+    "prepare": "simple-git-hooks"
+  },
+  "dependencies": {
+    "@hono/standard-validator": "^0.4.3",
+    "@nodable/flexible-xml-parser": "^1.11.6",
+    "confbox": "^0.3.2",
+    "hono": "^5.0.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "^2.0.0-rc.10",
+    "@cloudflare/vitest-plugin": "^1.13.2",
+    "@hono/cli": "^1.0.0",
+    "@msw/cloudflare": "^0.2.0",
+    "@types/node": "^26.6.12",
+    "cf": "^1.0.0-rc.9",
+    "lint-staged": "^17.7.1",
+    "msw": "^3.0.13",
+    "oxfmt": "^0.84.0",
+    "oxlint": "^1.99.0",
+    "oxlint-tsgolint": "^7.1.2000",
+    "simple-git-hooks": "^2.14.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.0",
+    "vitest": "^5.1.2"
+  },
+  "simple-git-hooks": {
+    "pre-commit": "npx lint-staged",
+    "pre-push": "npm test && npm run typecheck"
+  },
+  "lint-staged": {
+    "*.ts": [
+      "npm run lint",
+      "oxfmt --no-error-on-unmatched-pattern"
+    ]
+  },
+  "engines": {
+    "node": "26"
+  },
+  "allowScripts": {
+    "esbuild@0.25.12": true,
+    "workerd@1.20261217.1": true,
+    "simple-git-hooks@2.14.0": true
+  }
+}
